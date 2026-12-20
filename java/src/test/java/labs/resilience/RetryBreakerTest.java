@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.IntToLongFunction;
 import org.junit.jupiter.api.Test;
+@org.junit.jupiter.api.Timeout(5)
 class RetryBreakerTest{
     /** Records every delay handed to the sleeper, in order, without sleeping. */
     private static final class RecordingSleeper implements RetryBreaker.Sleeper{
