@@ -113,6 +113,9 @@ class WorkerPoolTest {
     var futures = new ArrayList<Future<String>>();
     try {
       for (int i = 0; i < 6; i++) {
+        if (i == 3) {
+          assertTrue(threeStarted.await(2, TimeUnit.SECONDS), "three tasks must be running at once");
+        }
         futures.add(
             pool.submit(
                 () -> {
@@ -123,7 +126,6 @@ class WorkerPoolTest {
                   return "done";
                 }));
       }
-      assertTrue(threeStarted.await(2, TimeUnit.SECONDS), "three tasks must be running at once");
       release.countDown();
       for (var f : futures) assertEquals("done", f.get(2, TimeUnit.SECONDS));
       assertEquals(3, maxRunning.get(), "at most workers tasks run at the same time");
@@ -240,15 +242,18 @@ class WorkerPoolTest {
   @Timeout(5)
   void abortWithNothingQueuedReturnsZero() throws Exception {
     var pool = new WorkerPool(2, 1);
+    var firstStarted = new CountDownLatch(1);
     var bothStarted = new CountDownLatch(2);
     var release = new CountDownLatch(1);
     try {
       pool.submit(
           () -> {
+            firstStarted.countDown();
             bothStarted.countDown();
             release.await();
             return 1;
           });
+      assertTrue(firstStarted.await(2, TimeUnit.SECONDS));
       pool.submit(
           () -> {
             bothStarted.countDown();

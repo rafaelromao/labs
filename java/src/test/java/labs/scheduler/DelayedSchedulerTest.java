@@ -245,13 +245,14 @@ class DelayedSchedulerTest {
   @Timeout(5)
   void ownerThreadExitsOnInterrupt() throws Exception {
     var s = new DelayedScheduler(1);
+    long origin = System.nanoTime();
     s.schedule("far", TimeUnit.HOURS.toNanos(1), () -> fail("far task ran"));
     var failure = new AtomicReference<Throwable>();
     var owner =
         new Thread(
             () -> {
               try {
-                s.run(() -> System.nanoTime());
+                s.run(() -> System.nanoTime() - origin);
               } catch (InterruptedException expected) {
               } catch (Throwable t) {
                 failure.set(t);
